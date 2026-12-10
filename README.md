@@ -2,12 +2,15 @@
 
 Interactive engineering explanations in the existing Next.js and FastAPI project. The repository and package names remain unchanged.
 
+**Demo video:** [Watch ARISE AI on YouTube](https://youtu.be/MqM96MfLdpE)
+
 ## Current application
 
 - `/`: the centered prompt composer and the retained humanoid, drone and Microduck robot-learning flow.
 - `/simulation`: the simulation hub, linking to Vera Rubin, Jetson Thor T5000 and Microduck.
 - `/simulation?scene=rubin`, `?scene=thor`, `?scene=microduck`: real-time 3D construction from an empty stage. Named assemblies attach in order, remain assembled and enter an educational working example. Stage explanations, 1x / 2x / 3x speed, Pause/Resume, orbit, zoom, inspection and restart are available.
-- The supplied green-and-black GridScan runs behind the pages. No background video, prerecorded simulation or webcam preview is used.
+
+The supplied green-and-black GridScan runs behind the pages. No background video, prerecorded simulation or webcam preview is used.
 
 The simulation hub is the direct entry to all three staged builds. The opening screen's existing Microduck prompt also retains its separate robot-task flow. These are intentional current features.
 
