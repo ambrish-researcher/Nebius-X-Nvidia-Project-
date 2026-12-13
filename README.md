@@ -1,4 +1,4 @@
-# ARISE
+# ARISE AI
 
 Interactive engineering explanations in the existing Next.js and FastAPI project. The repository and package names remain unchanged.
 
