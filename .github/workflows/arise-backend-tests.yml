@@ -21,6 +21,7 @@ jobs:
       - name: Run regression suite without external AI billing
         run: pytest -q tests
         env:
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
           ARISE_VISUAL_DEV: '1'
           LAB_ENV: test
   production-smoke:
