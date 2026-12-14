@@ -272,7 +272,7 @@ def test_reservation_exists_before_transport_and_settles_safely(
             pass
 
         async def __aenter__(self):
-            pass
+            return self
 
         async def __aexit__(self, *args):
             pass
@@ -304,7 +304,7 @@ def test_concurrent_requests_cannot_oversubscribe_budget(configured, monkeypatch
             pass
 
         async def __aenter__(self):
-            pass
+            return self
 
         async def __aexit__(self, *args):
             pass
