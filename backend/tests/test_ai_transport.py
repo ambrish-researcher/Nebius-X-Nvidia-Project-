@@ -176,12 +176,12 @@ def test_verification_requires_live_application_validation(configured, monkeypat
             validator=lambda d: validate_workflow("tutor", d),
         )
     )
-    h = health()
-    assert h["live_inference_verified"] is True
-    evidence = h["inference_verification"]
+    # Liveness deliberately does not inspect the ledger; readiness owns this signal.
+    assert health()["live_inference_verified"] is False
+    evidence = ai.verification_status()
+    assert evidence["verified"] is True
     assert evidence["model"] == "nvidia/test-nemotron" and evidence["last_success_at"]
     assert "not a current availability" in evidence["basis"]
-    # Persisted evidence survives a new DB connection; another model/keyless runtime is not verified.
     assert ai.verification_status()["last_success_at"] == evidence["last_success_at"]
     monkeypatch.setenv("NEBIUS_MODEL_ID", "nvidia/other-nemotron")
     assert ai.verification_status()["verified"] is False
@@ -272,7 +272,7 @@ def test_reservation_exists_before_transport_and_settles_safely(
             pass
 
         async def __aenter__(self):
-            return self
+            pass
 
         async def __aexit__(self, *args):
             pass
@@ -304,7 +304,7 @@ def test_concurrent_requests_cannot_oversubscribe_budget(configured, monkeypatch
             pass
 
         async def __aenter__(self):
-            return self
+            pass
 
         async def __aexit__(self, *args):
             pass
@@ -382,8 +382,11 @@ def test_application_api_validates_inference_and_reports_safe_health(
     assert "Explain the motors." in calls[0]["json"]["messages"][1]["content"]
     assert calls[0]["headers"]["Authorization"] == "Bearer test-only-not-a-credential"
     health = client.get("/api/health")
-    assert health.json()["live_inference_verified"] is True
-    for response in [res, health, client.get("/api/usage")]:
+    assert health.json()["live_inference_verified"] is False
+    readiness = client.get("/api/readiness")
+    assert readiness.status_code == 200
+    assert readiness.json()["live_inference_verified"] is True
+    for response in [res, health, readiness, client.get("/api/usage")]:
         assert "test-only-not-a-credential" not in response.text
         assert "Authorization" not in response.text
     assert client.post("/api/ai", json=req).json()["cached"] is True
@@ -402,7 +405,9 @@ def test_generate_api_schema_validation_controls_verification(configured, monkey
     assert res.status_code == 200
     assert res.json()["robot"]["provenance"] == "nebius"
     assert res.json()["assembly"]
-    assert client.get("/api/health").json()["live_inference_verified"] is True
+    readiness = client.get("/api/readiness")
+    assert readiness.status_code == 200
+    assert readiness.json()["live_inference_verified"] is True
 
 
 def test_invalid_robot_never_marks_application_verified(configured, monkeypatch):
