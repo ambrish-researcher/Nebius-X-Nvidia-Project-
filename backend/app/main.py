@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import secrets
 from typing import Literal
@@ -37,6 +38,7 @@ from starlette.responses import JSONResponse
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env.local")
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+logger = logging.getLogger("arise.readiness")
 app = FastAPI(title="Robotics Intelligence Platform", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
@@ -108,7 +110,13 @@ def readiness():
         return {"status": "ready", "ledger_available": True, "ledger_write_verified": True,
                 "live_inference_verified": verification["verified"],
                 "inference_verification": verification}
-    except Exception:  # Readiness must report storage failures, never leak credentials or paths.
+    except Exception as exc:  # Never return credentials, DSNs, or filesystem paths.
+        # Log only the exception class and database SQLSTATE; never log the connection URL.
+        logger.error(
+            "Readiness ledger check failed: %s (SQLSTATE=%s)",
+            type(exc).__name__,
+            getattr(exc, "sqlstate", None),
+        )
         return JSONResponse(
             {"status": "degraded", "ledger_available": False,
              "detail": "Inference ledger unavailable; generation is not ready."},
