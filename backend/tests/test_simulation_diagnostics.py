@@ -20,4 +20,5 @@ def test_real_solver_states_cover_initial_final_time_and_report_cpu_execution():
     assert run["frames"][-1]["position"][0] != 0
     assert all(a["t"] < b["t"] for a, b in zip(run["frames"], run["frames"][1:]))
     assert all(math.hypot(*f["quaternion"]) == pytest.approx(1) for f in run["frames"])
-    assert run["task_completed"] is None and run["hardware_benchmarked"] is False
+    # This supported forward-drive task is evaluated from measured displacement.
+    assert run["task_completed"] is True and run["hardware_benchmarked"] is False
