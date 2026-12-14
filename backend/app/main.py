@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import re
 import secrets
 from typing import Literal
 from pathlib import Path
@@ -112,10 +113,17 @@ def readiness():
                 "inference_verification": verification}
     except Exception as exc:  # Never return credentials, DSNs, or filesystem paths.
         # Log only the exception class and database SQLSTATE; never log the connection URL.
+        safe_error = re.sub(
+            r"(?:postgres(?:ql)?://)[^\\s@]+@",
+            "postgresql://[redacted]@",
+            str(exc).splitlines()[0],
+            flags=re.IGNORECASE,
+        )[:200]
         logger.error(
-            "Readiness ledger check failed: %s (SQLSTATE=%s)",
+            "Readiness ledger check failed: %s (SQLSTATE=%s): %s",
             type(exc).__name__,
             getattr(exc, "sqlstate", None),
+            safe_error,
         )
         return JSONResponse(
             {"status": "degraded", "ledger_available": False,
