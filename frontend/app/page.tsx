@@ -10,7 +10,6 @@ import {
   ScanLine,
   Focus,
   Check,
-  X,
 } from "lucide-react";
 import {
   ROBOTS,
@@ -20,7 +19,7 @@ import {
   asRobotSpec,
   type RobotKind,
 } from "../lib/arise";
-import { api, formatError } from "../lib/api";
+import { api } from "../lib/api";
 import { resolveExperience } from "../lib/simulation-lessons";
 import { useMotionPreference } from "../lib/use-motion-preference";
 import { useModalFocus } from "../lib/use-modal-focus";
@@ -41,7 +40,6 @@ export default function Home() {
     [step, setStep] = useState<Step>("imagine");
   const [rendering, setRendering] = useState(false);
   const [prompt, setPrompt] = useState(""),
-    [error, setError] = useState(""),
     [assembling, setAssembling] = useState(false),
     [stage, setStage] = useState(0),
     [replay, setReplay] = useState(0);
@@ -74,7 +72,14 @@ export default function Home() {
   }, [reduced]);
   useEffect(() => {
     api<BackendHealth>("health", undefined, 5000)
-      .then(setHealth)
+      .then(async (data) => {
+        try {
+          await api("readiness", undefined, 5000);
+          setHealth(data);
+        } catch {
+          setHealth(null);
+        }
+      })
       .catch(() => setHealth(null));
   }, []);
   useEffect(() => {
@@ -112,12 +117,7 @@ export default function Home() {
       return;
     }
     const next = resolveRobot(text);
-    if (!next) {
-      setError(
-        "Choose a humanoid, drone or Microduck. Please name one supported robot.",
-      );
-      return;
-    }
+    if (!next) return;
     setKind(next);
     setSelected(ROBOTS[next].parts[0].id);
     setStep("assemble");
@@ -126,7 +126,6 @@ export default function Home() {
     setReplay((r) => r + 1);
     setTask("");
     setTaskStatus("idle");
-    setError("");
     setExploded(false);
     setWireframe(false);
     setAnswers({});
@@ -134,20 +133,11 @@ export default function Home() {
     setReply("");
   }
   function run(name: string) {
-    if (!rendering) {
-      setError(
-        "3D rendering is unavailable. Reload to restore the scene before running a motion demonstration. Component lessons remain available.",
-      );
-      return;
-    }
+    if (!rendering) return;
     const found = robot.tasks.find(
       (t) => t.toLowerCase() === name.trim().toLowerCase(),
     );
-    if (!found) {
-      setError(`Supported tasks: ${robot.tasks.join(", ")}.`);
-      return;
-    }
-    setError("");
+    if (!found) return;
     setTask(found);
     setTaskStart(performance.now());
     setTaskStatus("running");
@@ -181,7 +171,7 @@ export default function Home() {
       if (!text) throw new Error("The AI returned no readable explanation.");
       setReply(text);
       setLive(true);
-    } catch (e) {
+    } catch {
       const q = question.toLowerCase();
       const local =
         q.includes("gpu") || q.includes("compute")
@@ -189,9 +179,7 @@ export default function Home() {
           : q.includes("power") || q.includes("battery")
             ? "A battery supplies motor and compute power. Size the power system for peak current, voltage, cooling and operating time. This educational model does not measure energy consumption."
             : `${part.name}: ${part.role} The control loop reads sensors, computes a target and commands an actuator. This model uses prescribed joint angles, not physical simulation; motion does not establish stability or safety.`;
-      setReply(
-        `Live AI unavailable: ${formatError(e)}\n\nLocal learning note: ${local}`,
-      );
+      setReply(`Local learning note: ${local}`);
     } finally {
       setAsking(false);
     }
@@ -219,7 +207,6 @@ export default function Home() {
             setStep("imagine");
             setTask("");
             setTaskStatus("idle");
-            setError("");
           }}
         >
           ARISE<span>®</span>
@@ -355,7 +342,6 @@ export default function Home() {
                 }
                 onClick={() => {
                   setStep(s);
-                  setError("");
                 }}
               >
                 <small>0{i + 1}</small>
@@ -798,7 +784,7 @@ export default function Home() {
                       <small>
                         {live
                           ? "LIVE AI RESPONSE"
-                          : "LOCAL EXPLANATION · AI REQUEST DID NOT SUCCEED"}
+                          : "LOCAL LEARNING NOTE"}
                       </small>
                       <p>{reply}</p>
                     </div>
@@ -822,15 +808,7 @@ export default function Home() {
           </div>
         </>
       )}
-      {error && (
-        <div className="arise-error" role="alert">
-          {error}
-          <button aria-label="Dismiss error" onClick={() => setError("")}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
-      {settings && (
+{settings && (
         <div className="modal-backdrop" onClick={() => setSettings(false)}>
           <section
             className="connection-modal"
@@ -850,8 +828,8 @@ export default function Home() {
             <h2>Connected curiosity.</h2>
             <p>
               {health
-                ? "Backend reachable."
-                : "Backend unavailable. Local assembly, motion and learning work independently."}{" "}
+                ? "Optional backend features are available."
+                : "Local assembly, motion and learning work in this browser."}{" "}
               Live tutoring requires configured Nebius credentials and
               authorized lab access.
             </p>
