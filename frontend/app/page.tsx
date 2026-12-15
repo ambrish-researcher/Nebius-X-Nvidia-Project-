@@ -844,9 +844,13 @@ export default function Home() {
             <button
               className="primary-action"
               onClick={() => {
-                if (token.trim())
-                  sessionStorage.setItem("lab-access-token", token.trim());
-                else sessionStorage.removeItem("lab-access-token");
+                try {
+                  if (token.trim())
+                    sessionStorage.setItem("lab-access-token", token.trim());
+                  else sessionStorage.removeItem("lab-access-token");
+                } catch {
+                  // Browser storage may be disabled; local learning remains available.
+                }
                 setToken("");
                 setSettings(false);
               }}
