@@ -1199,7 +1199,7 @@ function History({ onError }: Props) {
       <div className="button-pair">
         <Button
           variant="outline"
-          disabled={busy}
+          disabled={!robot || busy}
           onClick={() => cloudRequest("POST")}
         >
           <Cloud size={14} /> Sync to Supabase
