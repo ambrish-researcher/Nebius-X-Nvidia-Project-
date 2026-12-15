@@ -722,28 +722,6 @@ dd {
   font-size: 8px;
   letter-spacing: 1px;
 }
-.arise-error {
-  position: fixed;
-  z-index: 20;
-  bottom: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: 90%;
-  width: 530px;
-  padding: 20px;
-  background: #292219;
-  border: 1px solid #cfad6d70;
-  color: #f0dbb4;
-  font-size: 12px;
-  line-height: 1.7;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-  box-shadow: 0 12px 60px #0009;
-}
-.arise-error button {
-  margin-left: auto;
-}
 .arise-loader {
   position: fixed;
   z-index: 100;
