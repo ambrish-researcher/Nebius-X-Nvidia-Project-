@@ -88,7 +88,7 @@ Current references:
 - [Nebius stage integration](docs/arise-nebius-stage-integration.md)
 - [Deployment configuration](docs/deployment.md)
 
-Other milestone and redesign documents record earlier ARISE versions. Older engineering-panel modules and tests are retained where their dependencies or intended retirement are ambiguous; they do not define the active routes. See the repository audit before removing them. Existing test suites remain in the project; they were not run for this cleanup.
+Other milestone and redesign documents record earlier ARISE versions. Older engineering-panel modules and tests are retained where their dependencies or intended retirement are ambiguous; they do not define the active routes. See the repository audit before removing them. GitHub Actions verifies the backend regression suite, frontend type checking, frontend unit tests, and the local production build on pushes to the active development branch.
 
 Local environment files, API keys, dependencies, build output, virtual environments, runtime ledgers, browser captures and the existing submission ZIP are not source deliverables. The cleanup preserves existing `.gitignore` edits without committing them.
 
