@@ -92,6 +92,17 @@ describe("connected engineering state", () => {
     fireEvent.click(screen.getByRole("button", { name: /Analyze compute/ }));
     expect(useLab.getState().section).toBe("compute");
   });
+  it("saves a project in browser storage from the research notebook", () => {
+    localStorage.clear();
+    useLab.getState().set({ section: "history" });
+    const notify = vi.fn();
+    render(<PanelContent onError={notify} />);
+    fireEvent.click(screen.getByRole("button", { name: /Save on this device/ }));
+    const saved = JSON.parse(localStorage.getItem("robotics-projects") || "[]");
+    expect(saved).toHaveLength(1);
+    expect(saved[0].robot.id).toBe(robot.id);
+    expect(notify).toHaveBeenCalledWith("Project saved on this device.");
+  });
   it("switching designs clears incompatible experiment and learning state", () => {
     useLab.getState().set({
       selected: "camera",
