@@ -2,11 +2,11 @@
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <main className="error-page">
-      <span className="eyebrow">LAB RECOVERY</span>
-      <h1>The workspace encountered an error.</h1>
+      <span className="eyebrow">YOUR ROBOTICS LAB</span>
+      <h1>Let’s get you back to the lab.</h1>
       <p>Your saved projects remain in browser storage.</p>
       <button className="button button-primary" onClick={reset}>
-        Reopen the lab
+        Return to the lab
       </button>
     </main>
   );
