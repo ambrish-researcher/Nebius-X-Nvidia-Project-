@@ -45,13 +45,8 @@ export async function api<T>(
         continue;
       }
 
-      const data: unknown = await res.json().catch(() => ({}));
       if (RETRYABLE.has(res.status)) {
-        throw new Error(
-          readOnly
-            ? "Engineering service is temporarily unavailable. Your project remains in the browser; retry when the backend is ready."
-            : "Engineering service did not confirm this request. Check the existing generation status before submitting again to avoid duplicate AI charges.",
-        );
+        throw new Error("This feature is temporarily unavailable. You can continue with the local learning experience.");
       }
       throw new Error("This feature is temporarily unavailable. You can continue with the local learning experience.");
     } catch (error) {
@@ -64,7 +59,7 @@ export async function api<T>(
       }
       if (transient) {
         throw new Error(
-           "This feature is temporarily unavailable. You can continue with the local learning experience.",
+          "This feature is temporarily unavailable. You can continue with the local learning experience.",
         );
       }
       throw error;
