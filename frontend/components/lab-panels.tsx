@@ -1024,6 +1024,22 @@ function Learn({ onError }: Props) {
     </>
   );
 }
+function isStoredProject(value: unknown): value is Project {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<Project>;
+  return (
+    typeof candidate.id === "string" &&
+    typeof candidate.hardware_id === "string" &&
+    !!candidate.robot &&
+    typeof candidate.robot.id === "string" &&
+    Array.isArray(candidate.robot.components) &&
+    !!candidate.task &&
+    typeof candidate.task === "object" &&
+    Array.isArray(candidate.simulation_runs) &&
+    Array.isArray(candidate.quiz_attempts) &&
+    Array.isArray(candidate.flashcard_progress)
+  );
+}
 function History({ onError }: Props) {
   const { runs, robot, set, project } = useLab();
   const [stored, setStored] = useState<Project[]>([]);
@@ -1031,9 +1047,30 @@ function History({ onError }: Props) {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     try {
-      setStored(JSON.parse(localStorage.getItem("robotics-projects") || "[]"));
-    } catch {}
+      const saved: unknown = JSON.parse(
+        localStorage.getItem("robotics-projects") || "[]",
+      );
+      setStored(Array.isArray(saved) ? saved.filter(isStoredProject) : []);
+    } catch {
+      setStored([]);
+    }
   }, []);
+  const saveLocal = () => {
+    const current = project();
+    if (!current) return;
+    try {
+      const saved: unknown = JSON.parse(
+        localStorage.getItem("robotics-projects") || "[]",
+      );
+      const existing = Array.isArray(saved) ? saved.filter(isStoredProject) : [];
+      const next = [current, ...existing.filter((item) => item.id !== current.id)].slice(0, 20);
+      localStorage.setItem("robotics-projects", JSON.stringify(next));
+      setStored(next);
+      onError("Project saved on this device.");
+    } catch {
+      onError("This browser could not save the project. Check available storage and try again.");
+    }
+  };
   const cloudRequest = async (method: "GET" | "POST") => {
     setBusy(true);
     try {
@@ -1137,6 +1174,9 @@ function History({ onError }: Props) {
           <ArrowUpRight size={14} />
         </button>
       ))}
+      <Button variant="outline" disabled={!robot} onClick={saveLocal}>
+        <BookOpen size={14} /> Save on this device
+      </Button>
       <Button
         variant="outline"
         disabled={!robot}
