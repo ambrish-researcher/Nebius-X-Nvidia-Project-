@@ -106,14 +106,9 @@ export default function StageExplanation({
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
-        const detail =
-          result &&
-          typeof result === "object" &&
-          "detail" in result &&
-          typeof result.detail === "string"
-            ? result.detail
-            : `The explanation service returned HTTP ${response.status}.`;
-        throw new Error(detail);
+        // Keep provider, proxy and backend diagnostics out of the learner UI.
+        // The built-in explanation remains available below.
+        throw new Error("The explanation service is temporarily unavailable.");
       }
       if (!verified(result))
         throw new Error(
@@ -127,10 +122,8 @@ export default function StageExplanation({
       ) {
         setError(
           controller.signal.reason === "timeout"
-            ? "The request timed out; its outcome is unknown. No automatic retry was sent."
-            : cause instanceof Error
-              ? cause.message
-              : "The explanation service could not be reached.",
+            ? "This explanation is taking longer than expected. The built-in explanation below is still available."
+            : "The AI explanation is temporarily unavailable. The built-in explanation below is still available.",
         );
       }
     } finally {
