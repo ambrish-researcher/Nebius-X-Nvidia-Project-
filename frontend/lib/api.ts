@@ -46,13 +46,6 @@ export async function api<T>(
       }
 
       const data: unknown = await res.json().catch(() => ({}));
-      const detail =
-        data &&
-        typeof data === "object" &&
-        "detail" in data &&
-        typeof data.detail === "string"
-          ? data.detail
-          : null;
       if (RETRYABLE.has(res.status)) {
         throw new Error(
           readOnly
@@ -60,7 +53,7 @@ export async function api<T>(
             : "Engineering service did not confirm this request. Check the existing generation status before submitting again to avoid duplicate AI charges.",
         );
       }
-      throw new Error(detail || `Request failed (HTTP ${res.status}).`);
+      throw new Error("This feature is temporarily unavailable. You can continue with the local learning experience.");
     } catch (error) {
       const transient =
         error instanceof TypeError ||
@@ -71,17 +64,15 @@ export async function api<T>(
       }
       if (transient) {
         throw new Error(
-          readOnly
-            ? "Cannot reach the engineering service right now. Retry when the backend is available."
-            : "Connection interrupted; generation outcome is unknown. Check request status before trying again.",
+           "This feature is temporarily unavailable. You can continue with the local learning experience.",
         );
       }
       throw error;
     }
   }
-  throw new Error("Engineering service unavailable after safe retries.");
+  throw new Error("This feature is temporarily unavailable. You can continue with the local learning experience.");
 }
 
-export function formatError(e: unknown) {
-  return e instanceof Error ? e.message : "The request could not be completed.";
+export function formatError(_e: unknown) {
+  return "This feature is temporarily unavailable. You can continue with the local learning experience.";
 }
