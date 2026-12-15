@@ -18,10 +18,14 @@ export async function api<T>(
   if (path === "ai" && useLab.getState().visualPreview)
     return visualFixture(body) as T;
 
-  const token =
-    typeof window === "undefined"
-      ? ""
-      : sessionStorage.getItem("lab-access-token") || "";
+  let token = "";
+  if (typeof window !== "undefined") {
+    try {
+      token = window.sessionStorage.getItem("lab-access-token") || "";
+    } catch {
+      // Storage can be blocked by browser privacy settings; local features remain usable.
+    }
+  }
   const readOnly = body === undefined;
   const attempts = readOnly ? 3 : 1;
 
