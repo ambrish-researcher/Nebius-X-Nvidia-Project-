@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useLab } from "../lib/store";
+import { formatError } from "../lib/api";
 import {
   useSimulation,
   executeExperiment,
@@ -497,7 +498,7 @@ export function SimulationDock({
           <button
             className="studio-primary"
             disabled={sim.status === "running" || !assessment?.physics_valid}
-            onClick={() => executeExperiment().catch((e) => onError(e.message))}
+            onClick={() => executeExperiment().catch((e) => onError(formatError(e)))}
           >
             <Play size={14} />
             {sim.status === "running" ? "Solving…" : "Start simulation"}
