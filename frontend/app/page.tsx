@@ -10,6 +10,7 @@ import {
   ScanLine,
   Focus,
   Check,
+  X,
 } from "lucide-react";
 import {
   ROBOTS,
