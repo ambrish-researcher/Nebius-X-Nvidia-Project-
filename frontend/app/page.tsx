@@ -321,6 +321,51 @@ export default function Home() {
               <ArrowUpRight size={25} />
             </a>
           </section>
+          <section className="vision-roadmap" aria-labelledby="vision-title">
+            <div className="vision-intro">
+              <span className="panel-eyebrow">THE IDEA / THE DIRECTION</span>
+              <h2 id="vision-title">From an idea to an engineering understanding.</h2>
+              <p>
+                ARISE is being built to make robotics and complex machines easier
+                to explore. A person should be able to start with a natural-language
+                idea, see a guided 3D concept, and understand the parts and
+                principles without first mastering professional CAD software.
+              </p>
+            </div>
+            <div className="vision-stages">
+              <article>
+                <span>01 / NOW</span>
+                <h3>Imagine &amp; understand</h3>
+                <p>
+                  Explore supported robot concepts, inspect their components,
+                  follow educational 3D construction, and learn how engineering
+                  systems fit together.
+                </p>
+              </article>
+              <article>
+                <span>02 / NEXT</span>
+                <h3>Design with a prompt</h3>
+                <p>
+                  Grow toward richer prompt-to-design workflows, editable
+                  engineering geometry, and CAD-compatible model creation.
+                </p>
+              </article>
+              <article>
+                <span>03 / THE VISION</span>
+                <h3>Simulate &amp; improve</h3>
+                <p>
+                  Build toward deeper simulation, engineering validation, and
+                  iterative refinement before taking designs into the physical
+                  world.
+                </p>
+              </article>
+            </div>
+            <p className="vision-boundary">
+              Today’s models and lessons are educational prototypes, not
+              unrestricted CAD generation or engineering-grade validation.
+              Advanced CAD and simulation are future development goals.
+            </p>
+          </section>
           <div className="landing-bottom">
             <span>ENGINEERED TO SPARK CURIOSITY</span>
             <span>
