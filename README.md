@@ -16,6 +16,16 @@ The simulation hub is the direct entry to all three staged builds. The opening s
 
 Scenes are educational schematics. Vera Rubin is a rack-scale computing platform; its illustrated internal arrangement is not a private service drawing. Thor's fabrication and chip layers explain general concepts rather than NVIDIA's manufacturing process. Microduck uses separate Rockchip-based computing; its motion is kinematic, without a balance/force solver or a live learned policy. The animated data paths do not run actual NVIDIA workloads or benchmark hardware.
 
+## Product vision and roadmap
+
+ARISE aims to make robotics and complex engineering systems approachable through natural-language interaction and visual learning. The intended experience is to let someone begin with an idea, explore a guided 3D concept, and understand the components and engineering principles without needing professional CAD expertise first.
+
+- **Current prototype:** prompt-led entry into supported robot concepts, component inspection, educational 3D construction lessons, and interactive exploration of selected engineering systems. The current experience is bounded by supported concepts and authored educational models; it is not unrestricted prompt-to-CAD generation.
+- **Next direction:** richer prompt-to-design workflows, editable engineering geometry, and CAD-compatible model creation.
+- **Long-term vision:** deeper simulation, engineering validation, and iterative design refinement before physical implementation.
+
+Advanced CAD generation and engineering-grade simulation are roadmap goals, not claims about the current prototype. Current schematics and demonstrations are educational interpretations and do not establish manufacturing accuracy, physical safety, or engineering validation.
+
 ## Install and run
 
 Use Node.js 20.9 or newer and Python 3.11 or newer. The existing backend CI configuration uses Python 3.12. Run commands from the repository root. Dependency versions are recorded in `package-lock.json` and `backend/requirements.lock`.
